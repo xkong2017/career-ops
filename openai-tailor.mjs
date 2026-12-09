@@ -227,6 +227,22 @@ const cvContent      = redactIfEnabled(readFile(PATHS.cv, 'cv.md', true), profil
 const profileContent = redactIfEnabled(profileYmlRaw, profileYmlRaw);
 const templateHtml   = readFile(PATHS.template, 'templates/cv-template.html', true);
 
+// The renderer enforces a page budget, but the model writing the HTML was never
+// told what it is, so it wrote to whatever length it liked and the render came
+// back as an overflow draft. Read the same source the renderer reads
+// (config/profile.yml cv.max_pages, default 2) and say it in the prompt.
+// (Carried over from the local pre-update edits; upstream still does not state it.)
+const pageBudgetNote = (() => {
+  let max = 2;
+  const m = /^cv:\s*$[\s\S]*?^\s{2}max_pages:\s*(\d+)/m.exec(profileYmlRaw || '');
+  if (m) {
+    const n = Number(m[1]);
+    if (Number.isSafeInteger(n) && n > 0) max = n;
+  }
+  return `The page budget for this CV is ${max} page${max === 1 ? '' : 's'}: ` +
+    `\`config/profile.yml\` cv.max_pages=${max}, and \`generate-pdf.mjs\` rejects anything longer.`;
+})();
+
 // ---------------------------------------------------------------------------
 // Build system prompt
 // ---------------------------------------------------------------------------
@@ -271,7 +287,9 @@ IMPORTANT OPERATING RULES FOR THIS SESSION
 3. Apply the 6-second clarity gate: strongest matching evidence first.
 4. Replace all {{PLACEHOLDERS}} in the HTML Template exactly as instructed.
 5. Your final output MUST be the complete, raw, tailored HTML document.
-6. Do NOT include markdown formatting like \`\`\`html or conversational filler. Output the raw HTML starting with <!DOCTYPE html> and ending with </html>.`;
+6. Do NOT include markdown formatting like \`\`\`html or conversational filler. Output the raw HTML starting with <!DOCTYPE html> and ending with </html>.
+7. LENGTH BUDGET. ${pageBudgetNote} Keep the summary to 3 lines, cap each role at 3-4 bullets, and drop the oldest or least relevant bullets rather than shrinking text. A CV that spills past the budget is rejected downstream and must be rebuilt, so budget space while writing, not after.
+8. KEEP THE SOURCE'S OPENING VERB. Every experience bullet in cv.md opens with a specific verb; keep that verb (or a stronger real one) and reword the rest around the JD's vocabulary. Do not swap a concrete verb for an abstract phrase.`;
 
 // ---------------------------------------------------------------------------
 // Prompt caching (#1709, closing the gap in #2432) — same shape as
