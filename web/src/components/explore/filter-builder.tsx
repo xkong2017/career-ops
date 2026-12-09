@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { X, Ban, Clock, MapPin, ChevronDown, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { ATS_LABEL, ATS_SOURCES, cleanChips, type AtsSource, type ExploreFilters } from "@/lib/explore";
+import { ATS_LABEL, ATS_SOURCES, ALL_COMPANIES, cleanChips, type AtsSource, type ExploreFilters } from "@/lib/explore";
 import { commitsOnPaste, commitsOnType, splitChipText } from "@/lib/chip-text.mjs";
 
 import { CHINA_PRESET, CHINA_SOURCES, EMPLOYER_LABEL } from "@/lib/employer-preset.mjs";
@@ -284,17 +284,40 @@ export function FilterBuilder({
             <QuoteHint id={QUOTE_HINT_MORE} />
           </div>
           <div>
-            <Label hint={t("{n} companies / source", { n: filters.limitPerAts })}>{t("Scan depth")}</Label>
+            <Label
+              hint={
+                filters.limitPerAts === ALL_COMPANIES
+                  ? t("every company in the directories")
+                  : t("{n} companies / source", { n: filters.limitPerAts })
+              }
+            >
+              {t("Scan depth")}
+            </Label>
             <input
               type="range"
               min={50}
               max={500}
               step={50}
-              value={filters.limitPerAts}
+              value={filters.limitPerAts === ALL_COMPANIES ? 500 : filters.limitPerAts}
               aria-label={t("Scan depth")}
+              disabled={filters.limitPerAts === ALL_COMPANIES}
               onChange={(e) => set({ limitPerAts: Number(e.target.value) })}
-              className="w-full accent-brand"
+              className="w-full accent-brand disabled:opacity-40"
             />
+            <label className="mt-2 flex items-start gap-2 text-[12.5px] text-muted">
+              <input
+                type="checkbox"
+                checked={filters.limitPerAts === ALL_COMPANIES}
+                onChange={(e) => set({ limitPerAts: e.target.checked ? ALL_COMPANIES : 500 })}
+                className="mt-0.5 accent-brand"
+              />
+              <span>
+                {t("Search every company — no per-source cap")}
+                <span className="mt-0.5 block text-[11.5px] text-faint">
+                  {t("The whole network is ~28k boards and takes minutes. The run is stopped at scan.timeout_seconds in config/profile.yml, so raise it if you want the sweep to finish.")}
+                </span>
+              </span>
+            </label>
           </div>
         </div>
       )}

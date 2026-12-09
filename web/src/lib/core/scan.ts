@@ -380,7 +380,8 @@ export async function runDiscovery(filters: ExploreFilters, onEvent: (e: ScanEve
   const ats = (filters.ats.length ? filters.ats : [...ATS_SOURCES]).filter((a) => (ATS_SOURCES as readonly string[]).includes(a));
   const useJson = scannerSupportsJson();
   // Read once per run: every child gets the same budget, and the copy quotes it
-  // exactly (a 1.5s budget must not read as 2s).
+  // exactly (a 1.5s budget must not read as 2s). An uncapped sweep is on the
+  // user to budget for: raise scan.timeout_seconds, and the timeout message says so.
   const timeoutMs = readScanTimeoutMs();
   const deadlineSec = timeoutMs / 1000;
   const roleTargets = loadProfileTargets();

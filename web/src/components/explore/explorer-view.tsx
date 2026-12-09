@@ -24,9 +24,13 @@ import { rich } from "@/lib/i18n/rich";
 import { intlLocale, type T } from "@/lib/i18n";
 
 /** "1,200" or "1,200 of 5,000", in the viewer's number format. */
-function companiesLabel(t: T, scanned: number, available: number): string {
+// "of N" is only true when a cap actually held the sweep back. An uncapped run
+// reports fewer companies than the directories hold simply because dead boards
+// are skipped, and printing that as "1,963 of 8,333" reads like a cap that is
+// not there (the capHit banner is the one honest place for the comparison).
+function companiesLabel(t: T, scanned: number, available: number, capped = true): string {
   const fmt = (n: number) => n.toLocaleString(intlLocale(t.locale));
-  return available > scanned ? t("{a} of {b}", { a: fmt(scanned), b: fmt(available) }) : fmt(scanned);
+  return capped && available > scanned ? t("{a} of {b}", { a: fmt(scanned), b: fmt(available) }) : fmt(scanned);
 }
 
 // Same shape as core normalizeTextKey(s, " ") — never [^a-z0-9] (#2666).
@@ -56,7 +60,7 @@ export function ExplorerView({
   const t = useT();
   const scanNote =
     companiesScanned > 0
-      ? t.n(companiesScanned, "Scanned {count} company", "Scanned {count} companies", { count: companiesLabel(t, companiesScanned, companiesAvailable) }) +
+      ? t.n(companiesScanned, "Scanned {count} company", "Scanned {count} companies", { count: companiesLabel(t, companiesScanned, companiesAvailable, capHit) }) +
         (partial ? " · " + t("some sources were unreachable") : "") +
         "."
       : undefined;

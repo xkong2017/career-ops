@@ -16,6 +16,11 @@ export const ATS_LABEL: Record<AtsSource, string> = {
   workday: "Workday",
 };
 
+/** Sentinel for `limitPerAts`: search every company in the directories, with no
+ *  per-source cap. The scanner treats an absent --limit as Infinity, so this is
+ *  the only value that makes `capHit` false and lets the whole sweep finish. */
+export const ALL_COMPANIES = -1;
+
 /** The full UI filter state. The keyword/location lists mirror scan.mjs's
  *  buildTitleFilter / buildLocationFilter semantics; sinceDays/ats/limitPerAts map
  *  to scan-ats-full.mjs's --since / --ats / --limit. */
@@ -168,8 +173,12 @@ export function parseExplorePatch(
   }
   if (raw.since !== undefined) next.sinceDays = clampNum(raw.since, 1, 60, base.sinceDays);
   if (raw.sinceDays !== undefined) next.sinceDays = clampNum(raw.sinceDays, 1, 60, base.sinceDays);
-  if (raw.limit !== undefined) next.limitPerAts = clampNum(raw.limit, 50, 500, base.limitPerAts);
-  if (raw.limitPerAts !== undefined) next.limitPerAts = clampNum(raw.limitPerAts, 50, 500, base.limitPerAts);
+  // -1 is the documented "everything" sentinel; every other value is a per-source
+  // cap the UI slider can express. Passing -1 through clampNum would round it up
+  // to 50 and silently turn the widest search into the narrowest.
+  const cap = (v: unknown) => (Number(v) === ALL_COMPANIES ? ALL_COMPANIES : clampNum(v, 50, 500, base.limitPerAts));
+  if (raw.limit !== undefined) next.limitPerAts = cap(raw.limit);
+  if (raw.limitPerAts !== undefined) next.limitPerAts = cap(raw.limitPerAts);
   if (raw.ats !== undefined) next.ats = cleanAts(raw.ats);
   return next;
 }

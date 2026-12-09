@@ -41,3 +41,14 @@ test("scannerArgs keeps the window, sources, cap and output mode Explore asked f
     ["--dry-run", "--since", "7", "--ats", "ashby", "--limit", "150", "--shuffle", "--json"],
   );
 });
+
+// -1 is "every company": the scanner reads an absent --limit as Infinity, and
+// --shuffle only exists to break up a capped alphabetical prefix. Passing
+// "--limit -1" instead would be rejected by the scanner's own validation.
+test("an uncapped sweep passes no --limit, so the scanner sweeps the whole directory", { skip: !scanner }, () => {
+  const argv = scannerArgs({ ats: ["greenhouse"], json: true, sinceDays: 7, limitPerAts: -1 });
+  assert.deepEqual(argv, ["--dry-run", "--since", "7", "--ats", "greenhouse", "--json"]);
+  const opts = scanner.parseArgs(["node", "scan-ats-full.mjs", ...argv]);
+  assert.equal(opts.limit, Infinity);
+  assert.equal(scanner.sampleCompanies(DIRECTORY, opts.limit, opts.shuffle).length, DIRECTORY.length);
+});
