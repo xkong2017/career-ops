@@ -31,7 +31,18 @@ export function proxy(req: NextRequest) {
     allowedOrigins: parseAllowedOrigins(process.env.CAREER_OPS_ALLOWED_ORIGINS),
   });
   if (!decision.ok) {
-    return NextResponse.json({ error: decision.reason }, { status: decision.status });
+    // A blocked *navigation* (a human clicking "View tailored CV") shows this body
+    // as raw JSON with no way forward; a blocked fetch() at least surfaces to the
+    // app. The hint is additive so existing clients keep reading `error`.
+    return NextResponse.json(
+      {
+        error: decision.reason,
+        hint:
+          "Open the dashboard at the same origin you are browsing it on (the dev server binds 127.0.0.1:3000 — use http://127.0.0.1:3000, not a localhost/IDE-preview/LAN variant). " +
+          "To allow a different origin deliberately, set CAREER_OPS_ALLOWED_ORIGINS to it and restart the server.",
+      },
+      { status: decision.status },
+    );
   }
   // After the origin guard, never before it: the refusal names a folder on the
   // user's disk, which a caller the guard refuses has no business reading.
