@@ -100,6 +100,31 @@ The first round of most processes is a recruiter / HR screen, not a technical pa
 
 If the company is small or obscure and yields few results, broaden: search for the role archetype at similar-stage companies, and note that intel is sparse. Do the recruiter-screen queries even when intel is sparse — comp/logistics data exists for almost every company.
 
+### Community 面经 — authenticated sources (opt-in)
+
+Glassdoor, Blind and the rest are covered above as *web searches*. Some of the highest-yield intel sits behind a login instead: **一亩三分地 (1point3acres)**, 牛客, 看准, 脉脉. Run this sub-step only when the candidate asks for it ("check 一亩三分地", "面经", `--sources 1point3acres`) — it costs an authenticated session, which the automated web path never touches.
+
+**How to read it.** Inside this host's agent browser, with the candidate's own logged-in session:
+
+1. Confirm the session before searching: load the site's home page and check for a logged-in marker (username/points). A login wall or a bot challenge is a **hand-off, not a puzzle** — tell the candidate to complete it in the browser window and stop. Never enter a password, never solve a challenge yourself.
+2. For the target company, use the site's own interview bank first (`/interview/companies/{company}`, `/interview/problems/company/{company}`), then the company's thread list. Search the candidate's phrasing too: `{company} 面经`, `{company} OA`, `{company} 电面`, `{company} onsite`, `{company} 包裹`.
+3. Read **3 to 8 threads per company**, no more. Human pace: these sites charge credits per thread and throttle/bans accounts that crawl. Stop at the cap even when more look relevant.
+4. Extract per thread: level/family, outcome (pass/fail/unknown), round structure, OA platform and time limit, question topics, timeline dates, comp data points. Note where the thread is intern- or adjacent-family, because it is not this loop.
+
+**What to write.** Append a `## Community 面经 digest` section to the prep doc (create it if absent), carrying:
+
+- **Coverage** — how many threads, their date range, which were read in full vs title-only, and how many are the candidate's actual level/role. Say plainly when none are.
+- A **threads table** — title (linked), date, level, outcome, what it reported.
+- **What the threads agree on**, and **where they contradict the web-sourced loop above** (round count, OA existence, language policy). Name the contradiction instead of silently preferring one source.
+- A **Not confirmed** line — what this sample cannot tell you.
+
+**Rules that override convenience:**
+
+- **Never fabricate** a round, question, rating or comp number to fill a gap. `not found — no usable source` is a valid result.
+- **Label it user-reported and unverified.** These are anonymous posts, often one person's loop, sometimes intern-level. They calibrate the process; they never outrank the JD, the candidate's recruiter, or first-party pages.
+- **Summarize, never republish.** No long verbatim excerpts of other people's posts — paraphrase, quote at most a sentence that matters, and link back.
+- **Read-only.** Do not post, reply, upvote or message anyone on these sites, and do not store the candidate's credentials in any file, log or report. Two threads read in full beats ten skimmed; a banned account costs more than the intel is worth.
+
 **Do NOT fabricate questions.** If a source says "they asked about distributed systems," report that. Do not invent a specific distributed systems question. When generating likely questions from JD analysis, label them clearly as `[inferred from JD]` not sourced from candidates.
 
 **Tag conventions** (don't mix them):
