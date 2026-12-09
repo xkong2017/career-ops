@@ -51,3 +51,14 @@ function failureReason(job) {
   const last = job.steps.findLast((s) => s.kind === "status");
   return last?.label || "The run stopped before it finished.";
 }
+
+/**
+ * The same contract as coverDraftButtonState, for any worker whose reply ends in
+ * a VERDICT score: finished-with-a-real-result is "ready", a low-or-missing score
+ * is a failure carrying the agent's own one-line summary.
+ *
+ * Company research and contact discovery both belong here. They are NOT cover
+ * drafts, so they must not import a function named after one to share the rule —
+ * a reader would have to prove they do not drift.
+ */
+export const verdictButtonState = coverDraftButtonState;

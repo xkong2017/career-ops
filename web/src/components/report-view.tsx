@@ -24,6 +24,7 @@ import { ScoreLevers } from "@/components/score-levers";
 import { PrepPack } from "@/components/prep-pack";
 import { GeneratePdfButton } from "@/components/generate-pdf-button";
 import { CoverDraftButton } from "@/components/cover-draft-button";
+import { ResearchRunButton } from "@/components/research-run-button";
 import { ApplyButton } from "@/components/apply-button";
 import { MarkPdfReadyButton } from "@/components/mark-pdf-ready-button";
 import { DeleteFromTracker } from "@/components/delete-from-tracker";
@@ -203,6 +204,12 @@ export async function ReportView({
                   <GeneratePdfButton n={id} company={app?.company || meta?.title || id} onDisk={disk.exists} />
                 )}
                 {app && report && <CoverDraftButton n={id} company={companyName} />}
+                {app && report && (
+                  <>
+                    <ResearchRunButton n={id} company={companyName} kind="company-research" />
+                    <ResearchRunButton n={id} company={companyName} kind="find-contacts" />
+                  </>
+                )}
                 {spend.checklist && applyHref && (
                   <Link
                     href={applyHref}

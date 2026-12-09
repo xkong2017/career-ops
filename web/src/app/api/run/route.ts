@@ -95,7 +95,7 @@ export async function POST(req: Request) {
   // it to modes/oferta.md meant a configured market passed a check on a file the
   // run never opens, and would have missed a market dir with no evaluation mode.
   const lang = readLanguageConfig();
-  const needsScript: Record<string, string> = { evaluate: lang.evalModeFile, "fix-portal": "verify-portals.mjs", pdf: "generate-pdf.mjs", cover: "modes/cover.md" };
+  const needsScript: Record<string, string> = { evaluate: lang.evalModeFile, "fix-portal": "verify-portals.mjs", pdf: "generate-pdf.mjs", cover: "modes/cover.md", "company-research": "modes/deep.md", "find-contacts": "modes/contacto.md" };
   const required = needsScript[kind];
   // Scripts and system modes live in the code checkout, which on a split-layout
   // install is not the data root (cv.md, reports/ and output stay under that).
@@ -197,6 +197,19 @@ export async function POST(req: Request) {
     });
   }
 
+  // Both research workers read the application's own report (its company, role
+  // and archetype) and are pointless without one, so the report is resolved here
+  // and named as ONE concrete path instead of leaving the agent to glob. A row
+  // with no report yet gets a clear refusal rather than a run that guesses.
+  const researchReportFile =
+    kind === "company-research" || kind === "find-contacts" ? findReportFile(input) : null;
+  if ((kind === "company-research" || kind === "find-contacts") && !researchReportFile) {
+    return new Response(
+      JSON.stringify({ error: "This needs an evaluation first — open the report for this application, or evaluate it, then run this again." }),
+      { status: 400, headers: { "Content-Type": "application/json" } },
+    );
+  }
+
   // Resolve the posting date HERE rather than asking the agent for it. The
   // scanner already wrote it from the provider's own `offer.postedAt`, so this
   // copies a recorded value instead of inviting a guess — and modes/oferta.md is
@@ -273,7 +286,7 @@ export async function POST(req: Request) {
       pageFormat,
       // The worker's cwd is the data root; modes, templates and scripts live in the checkout.
       codeRoot,
-      reportFile: pdfPaths?.reportFile ?? (coverRequest?.ok ? coverRequest.reportFile : undefined),
+      reportFile: pdfPaths?.reportFile ?? (coverRequest?.ok ? coverRequest.reportFile : undefined) ?? researchReportFile ?? undefined,
       coverBrief: coverRequest?.ok ? coverRequest.brief : undefined,
       profile: profileRef(careerOpsRoot()),
       evaluationInstructions: instructionFile?.reference,

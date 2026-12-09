@@ -274,6 +274,39 @@ export function buildPrompt({ kind, input, memory, today, postedAt, lang, cvTemp
   const marketNote = sharedMarketNote + marketSelectionNote;
   const languageDirective = `\n\nWrite all human-facing output in "${resolvedLang.output}" regardless of the language of these instructions or the job description.${marketNote}\n`;
   const mem = (memory.trim() ? `\n\nDurable notes about the user (from their profile):\n${memory.trim()}\n` : "") + languageDirective;
+  if (kind === "company-research") {
+    // modes/deep.md already owns the source rules (never fabricate a rating,
+    // never defeat Glassdoor/Blind bot protection, state coverage). The prompt
+    // only names WHICH application and WHERE the output goes, so the two cannot
+    // drift into two different research standards.
+    return `${profileLine}You are researching a COMPANY for the candidate's application #${input}, headless. Run the REAL career-ops "deep" mode's evidence pass — do not improvise your own research format or its rules.
+
+1. Read ${fromCheckout("modes/deep.md", codeRoot)}, the evaluation report at ${JSON.stringify(reportFile ?? `reports/${input}-*.md`)}, and cv.md. modes/deep.md's Source rules bind you: never fabricate a rating, a review count or a quote; every number carries a source URL and the date it was read; write "not found — no usable source" when nothing usable came back; and never try to read a bot-protected page (Glassdoor, Blind) directly — use what public search results return.
+2. Do Steps 1 to 3 only, inside their caps: at most 3 product searches, then at most 3 review searches, stopping early once you have two independent sources. Do not continue into Step 4.
+3. Do NOT save or edit any file — the platform keeps your output in this run's log. Output the finished document inline, exactly the Step 3 shape (headings included), with no preamble before the first heading.
+4. Reviews are opinion, not fact: report recurring themes with their frequency AND their dissent, and state your coverage (how many sources, how old the newest is). A digest with no negatives is a digest that did not look.
+${mem}
+End with EXACTLY one final line: VERDICT: {5 if it has products and sourced reviews, 3 if products only, else 1}/5 — {a one-line summary, ≤12 words}
+
+Research the company behind application #${input}.`;
+  }
+  if (kind === "find-contacts") {
+    // contacto owns the search order, the 3-search ceiling and the
+    // Peer-vs-Internal-Referral message rules; this prompt only supplies the
+    // application and forbids the actions the mode would ask a human to take.
+    return `${profileLine}You are finding PEOPLE to contact for the candidate's application #${input}, headless. Run the REAL career-ops "contacto" mode's discovery and drafting steps — do not invent your own outreach rules.
+
+1. Read ${fromCheckout("modes/contacto.md", codeRoot)}, the evaluation report at ${JSON.stringify(reportFile ?? `reports/${input}-*.md`)}, data/contacts.tsv (if it exists), and modes/_profile.md.
+2. Warm leads first, per contacto Step 0: match rows in data/contacts.tsv against this report's company, and surface each with the tracker# or prior role that ties them to it. A real prior relationship beats a cold search every time.
+3. Otherwise find ONE cold target in contacto's order — hiring manager, then assigned recruiter, then team peer — with its HARD ceiling of 3 WebSearches total. Never guess or invent a name: if nothing is confirmed, say "no confirmed contact" and stop.
+4. Then write ONE message per confirmed person using contacto's per-type 3-sentence framework. Respect its Peer vs Internal Referral rule: a peer gets no job ask, an internal referral is asked directly. Keep a LinkedIn connection note within the character limit the mode states.
+5. Do NOT send, connect, message, email or click anything, and do not save or edit any file. Nobody is contacted by this run.
+6. Output a Markdown block: a contacts table (name, title, contact type, LinkedIn or profile URL, and how you confirmed them), then one "Draft message" subsection per person, then a short "Not confirmed" line for anyone you could not verify and which search came up empty.
+${mem}
+End with EXACTLY one final line: VERDICT: {5 if at least one confirmed contact plus a draft, 2 if warm leads only, else 1}/5 — {a one-line summary, ≤12 words}
+
+Find contacts for application #${input}.`;
+  }
   if (kind === "research") {
     return `You are investigating the user's OWN work / portfolio to surface job-search-relevant strengths, headless. Investigate the target (use WebFetch for URLs; read local files if referenced) and report: what it is, why it is impressive, and how to leverage it in their job search — which roles/claims it supports and how to frame it on a CV. Be specific, honest, and encouraging. Report only: never submit, send, or click Apply anywhere, and contact no one — you are investigating the user's own work, not acting on it.${mem}
 
