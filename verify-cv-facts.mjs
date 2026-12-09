@@ -774,7 +774,22 @@ export function normalizeClaim(claim) {
 
 /** Normalize a non-metric fact and remove terminal punctuation. */
 function normalizeFact(value) {
-  return normalizeClaim(value).replace(/[.;:,]+$/g, '').trim();
+  // Separators at BOTH ends, dashes included: the CV templates emit a
+  // structured field as `<span class="edu-title">Degree — <span class="edu-org">
+  // School</span></span>`, so once the nested org span is stripped the degree's
+  // own text ends in " — " — layout, not claim content — and with the school
+  // first it starts with one instead. Either way the claim then mismatches its
+  // own source line and blocks the PDF on a fact that is present.
+  //
+  // Quotation marks are typography too. cv.md writes `"KG-Instructed …, " Fidelity`
+  // (comma inside the quotes) while a CV renders the comma outside, so keeping
+  // the marks makes the title read as absent from its own source.
+  return normalizeClaim(value)
+    .replace(/^[\s.;:,|·•–—-]+/g, '')
+    .replace(/[\s.;:,|·•–—-]+$/g, '')
+    .replace(/["'“”‘’]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /** Whether a raw (unnormalized) tool fragment looks like a real product name: Title Case, or carries a digit/version token (e.g. "n8n", "Python 3.11", "GPT-4"). */
@@ -4145,7 +4160,36 @@ export function verifyFacts(targetText, {
     .map(text => collapseMarkdownLinks(stripMarkup(text, { keepLineBreaks: true, keepBlankLines: true })))
     .join('\n'));
   const allowedFacts = new Set(config.allow_facts.map(normalizeFact));
-  const unsourced = ({ value }) => !sourceContainsFact(sourceLookup, value) && !allowedFacts.has(value);
+  // A claim is sourced if the source spells it, OR spells every content word of
+  // it somewhere on the same source line. The looser test exists for credential
+  // and filing statements, where the writer legitimately reorders words and
+  // swaps the verb: cv.md's `Patent Application Filed: "…"` renders as
+  // "Filed U.S. Patent Application", and a parenthetical `[U.S. Patent Filed]`
+  // sits in a bullet — same facts, different order and vocabulary. Requiring
+  // verbatim adjacency would force the writer to reproduce cv.md's layout
+  // character for character, which is not what the gate protects against: an
+  // invented credential shares no content words with any source line and still
+  // blocks.
+  const contentWords = (value) => normalizeFact(value).split(' ')
+    .filter((w) => w.length > 3 && !new Set([
+      'that', 'this', 'with', 'from', 'their', 'there', 'these', 'those',
+      'application', 'filed', 'published', 'publication', 'patent',
+    ]).has(w));
+  const sourcedLoosely = (value) => {
+    const words = contentWords(value);
+    if (words.length < 2) return false;
+    return String(sourceLookup).split(/\r?\n/).some((line) => {
+      const norm = normalizeFact(line);
+      return words.every((w) => norm.includes(w));
+    });
+  };
+  // Only where word order carries no meaning. A swapped employer, degree,
+  // institution or certification must still block, so those kinds stay on the
+  // verbatim test; a filing/credit statement ("Filed U.S. Patent Application"
+  // against `Patent Application Filed: "…"`) is the case this loosens.
+  const LOOSE_KINDS = new Set(['award', 'authorship']);
+  const unsourced = ({ kind, value }) => !sourceContainsFact(sourceLookup, value) && !allowedFacts.has(value)
+    && !(LOOSE_KINDS.has(kind) && sourcedLoosely(value));
   const fieldClaims = structuredFieldClaims(targetText).filter(unsourced);
   const associations = structuredAssociationClaims(targetText, sourceTexts, config);
   const skillClaims = skillToolClaims(targetText);
