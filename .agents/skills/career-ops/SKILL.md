@@ -198,7 +198,7 @@ Available commands:
   /career-ops ofertas   → Compare and rank multiple offers
   /career-ops contacto  → LinkedIn power move: find contacts + draft message
   /career-ops gambit {company} → CREATE-A-ROLE: research + role thesis + CV + cover letter + pitch package
-  /career-ops deep      → Deep research prompt about company
+  /career-ops deep      → Company research: products + cited employee-review digest (+ 7-axis prompt)
   /career-ops interview-prep → Generate company-specific interview prep doc
   /career-ops interview    → Interactive profile/CV onboarding interview
   /career-ops master-profile → Import, review, and validate your Master Career Profile

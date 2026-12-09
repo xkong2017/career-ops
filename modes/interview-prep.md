@@ -350,7 +350,7 @@ After delivering the report:
 
 1. Ask the user if they want to draft stories for any gaps found in Step 5
 2. If they have a scheduled interview date, note it: "Your interview is in {X} days. Want me to set a reminder to review this prep?"
-3. Suggest running `deep` mode if the company research in Step 1 was thin — deep mode covers strategy, culture, and competitive landscape in more depth
+3. Suggest running `deep` mode if the company research in Step 1 was thin — deep mode covers products and customers, employee reviews, strategy, culture, and competitive landscape in more depth, and writes a cited digest to `output/`
 
 ## Rules
 

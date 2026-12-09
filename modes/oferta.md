@@ -100,7 +100,7 @@ Hard limits for Blocks D and G combined:
 - Do not spawn subagents or delegate research to another agent.
 - Do not continue researching after the query cap is reached; summarize the evidence found and explicitly mark missing data as unavailable.
 
-If deeper company research is useful, recommend running `/career-ops deep` separately after the evaluation.
+If deeper company research is useful, recommend running `/career-ops deep` separately after the evaluation — it writes a products-and-customers summary plus a cited employee-review digest (Glassdoor/Blind/Reddit snippets, never scraped).
 
 ## Step 0 — Archetype Detection
 
